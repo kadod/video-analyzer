@@ -1,0 +1,65 @@
+{
+  "name": "video-analyzer",
+  "version": "0.1.0",
+  "description": "AI-powered video analysis CLI & MCP Server",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "bin": {
+    "video-analyzer": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:unit": "vitest run --exclude '**/*.e2e.test.ts'",
+    "test:e2e": "vitest run --include '**/*.e2e.test.ts'",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": [
+    "video",
+    "ai",
+    "analysis",
+    "mcp",
+    "cli",
+    "gemini",
+    "claude",
+    "openai",
+    "whisper"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "@google/genai": "latest",
+    "@modelcontextprotocol/sdk": "latest",
+    "commander": "latest",
+    "fluent-ffmpeg": "latest",
+    "openai": "latest",
+    "ora": "latest",
+    "ytdlp-nodejs": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@types/fluent-ffmpeg": "latest",
+    "@types/node": "latest",
+    "tsup": "latest",
+    "typescript": "latest",
+    "vitest": "latest"
+  }
+}
