@@ -14,7 +14,7 @@
     }
   },
   "bin": {
-    "video-analyzer": "./dist/cli.js"
+    "video-analyzer": "dist/cli.js"
   },
   "files": [
     "dist"
@@ -43,7 +43,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/kadod/video-analyzer.git"
+    "url": "git+https://github.com/kadod/video-analyzer.git"
   },
   "license": "MIT",
   "engines": {
