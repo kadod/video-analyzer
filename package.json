@@ -27,7 +27,8 @@
     "test:e2e": "vitest run --include '**/*.e2e.test.ts'",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm run test:unit && npm run build"
   },
   "keywords": [
     "video",
@@ -40,6 +41,10 @@
     "openai",
     "whisper"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kadod/video-analyzer.git"
+  },
   "license": "MIT",
   "engines": {
     "node": ">=18"
@@ -49,14 +54,11 @@
     "@google/genai": "latest",
     "@modelcontextprotocol/sdk": "latest",
     "commander": "latest",
-    "fluent-ffmpeg": "latest",
     "openai": "latest",
-    "ora": "latest",
     "ytdlp-nodejs": "latest",
     "zod": "latest"
   },
   "devDependencies": {
-    "@types/fluent-ffmpeg": "latest",
     "@types/node": "latest",
     "tsup": "latest",
     "typescript": "latest",
