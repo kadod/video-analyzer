@@ -40,6 +40,11 @@ const PRESETS: Record<string, Preset> = {
     envKey: "MISTRAL_API_KEY",
     defaultModel: "pixtral-12b",
   },
+  ollama: {
+    baseUrl: "http://localhost:11434/v1",
+    envKey: "OLLAMA_AVAILABLE",
+    defaultModel: "qwen2.5vl:7b",
+  },
   custom: {
     baseUrl: "",
     envKey: "CUSTOM_API_KEY",
@@ -69,11 +74,15 @@ export class OpenAICompatPlugin implements ModelPlugin {
   }
 
   isAvailable(): boolean {
+    // Ollama doesn't need API key - just check if server is likely running
+    if (this.name === "ollama") return true
     return !!process.env[this.preset.envKey]
   }
 
   async analyze(request: PluginRequest): Promise<AnalysisResult> {
-    const apiKey = request.options.apiKey ?? process.env[this.preset.envKey]
+    const apiKey = this.name === "ollama"
+      ? "ollama"
+      : (request.options.apiKey ?? process.env[this.preset.envKey])
     if (!apiKey) {
       throw new AnalysisError(
         `${this.preset.envKey} が設定されていません`,
@@ -106,7 +115,8 @@ export class OpenAICompatPlugin implements ModelPlugin {
     logger.info(`Analyzing with ${this.name} (${request.frames.totalFrames} frames)`)
 
     const OpenAI = (await import("openai")).default
-    const client = new OpenAI({ apiKey, baseURL })
+    const timeout = this.name === "ollama" ? 600000 : 120000 // Ollama: 10min, Cloud: 2min
+    const client = new OpenAI({ apiKey, baseURL, timeout })
 
     // タイムスタンプ付きプロンプト構築
     const messageContent = buildFrameAnalysisMessages(

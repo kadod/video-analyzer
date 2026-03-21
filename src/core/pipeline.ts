@@ -172,9 +172,13 @@ export async function analyze(
     // Get transcript result
     const transcript = (await transcriptPromise) ?? undefined
 
-    // Phase B: Send ALL chunks to API in parallel
+    // Phase B: Send chunks to API
+    // Ollama processes sequentially (local inference), so run chunks one by one
+    // Cloud APIs can handle parallel requests
+    const isLocal = plugin.name === "ollama"
     const apiStart = Date.now()
-    const chunkPromises = chunks.map(async (chunk, i): Promise<ChunkResult> => {
+
+    const analyzeChunk = async (chunk: { start: number; end: number }, i: number): Promise<ChunkResult> => {
       const frames = chunkFrames[i]
       if (!frames) {
         return {
@@ -210,11 +214,23 @@ export async function analyze(
         text: `### ${formatTimestamp(chunk.start)} 〜 ${formatTimestamp(chunk.end)}\n\n${result.details}`,
         tokenUsage: result.tokenUsage,
       }
-    })
+    }
 
-    const chunkResults = await Promise.all(chunkPromises)
+    let chunkResults: ChunkResult[]
+    if (isLocal) {
+      // Sequential for local inference (Ollama)
+      logger.info(`Sequential analysis: ${chunks.length} chunks (local model)`)
+      chunkResults = []
+      for (let i = 0; i < chunks.length; i++) {
+        chunkResults.push(await analyzeChunk(chunks[i], i))
+      }
+    } else {
+      // Parallel for cloud APIs
+      chunkResults = await Promise.all(chunks.map((chunk, i) => analyzeChunk(chunk, i)))
+    }
+
     const apiElapsed = ((Date.now() - apiStart) / 1000).toFixed(1)
-    logger.info(`All API calls done in ${apiElapsed}s (parallel)`)
+    logger.info(`All API calls done in ${apiElapsed}s (${isLocal ? "sequential" : "parallel"})`)
 
     const merged = mergeChunkResults(chunkResults, video, plugin.name, transcript)
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(1)
