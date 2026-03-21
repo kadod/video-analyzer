@@ -55,7 +55,7 @@
     "@modelcontextprotocol/sdk": "latest",
     "commander": "latest",
     "openai": "latest",
-    "ytdlp-nodejs": "latest",
+    "ytdlp-nodejs": "^3.4.4",
     "zod": "latest"
   },
   "devDependencies": {
